@@ -1,0 +1,22 @@
+name: build-installer
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install PySide6-Essentials pynput pyinstaller
+      - run: pyinstaller --noconfirm --onefile --noconsole --name CatPet --icon cat.ico --hidden-import cat_assets --hidden-import pynput.keyboard._win32 --hidden-import pynput.mouse._win32 --exclude-module tkinter cat_pet.py
+      - run: choco install innosetup -y --no-progress
+      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CatPet-Setup
+          path: |
+            dist/CatPet-Setup.exe
+            dist/CatPet.exe
